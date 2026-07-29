@@ -171,7 +171,7 @@ flowchart TD
     input --> centerlines[Centerlines/]
     input --> e911[E911/]
 
-    e911 --> e911gdb[CT911_CTData.gdb]
+    e911 --> e911gdb[(CT911_CTData.gdb)]
     e911 --> e911readme[readme.txt]
 
     centerlines --> clgdb[("user-defined centerline_src .gdb")]
