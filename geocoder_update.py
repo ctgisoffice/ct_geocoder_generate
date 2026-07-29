@@ -1,11 +1,4 @@
-import sys
-print("CURRENT INTERPRETER:", sys.executable)
-print("PYTHON VERSION:", sys.version)
-
-
 import arcpy
-from arcgis.gis import GIS
-import arcgis.geometry as GEO
 import os
 import datetime
 from urllib.request import urlopen
@@ -16,47 +9,65 @@ import shutil
 
 
 arcpy.env.overwriteOutput = True
+init_message = ''
 
+def iprint(val):
+    global init_message
+    print(val)
+    init_message += f'{'\n' if val[0:2] != '\n' else ''}{val}'
 
 
 def init():
     global e911_fc,output_dir,e911_dl_url,e911_dir,now_str,output_dir,e911_point_locator,centerline_locator, run_dir, now
     global parcel_locator,comp_locator,parcels,parcels_exp,parcels_split,centerline,e911_fc,output_dir,int_ws, parcels_geo_check
-    print('------Initializing global variables and run directory-----')
+    
     now = datetime.datetime.now()
     now_str = now.strftime('%Y%m%d%H%M%S')
+    iprint(f'Run Time: {now.strftime('%m-%d-%Y %H:%M:%S')}')
+    iprint('------Initializing global variables and run directory-----')
     parcels = 'https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/arcgis/rest/services/Connecticut_CAMA_and_Parcel_Layer/FeatureServer/0'
-    centerline_src = r'N:\GIS\Addresses\Geocoder\2026 Update V2\Input_Data\Centerline\Centerline_Shapefile_911_output_9_3.gdb'
+    centerline_src = r'N:\GIS\Addresses\Datasets\Centerline Roads\Centerline_Shapefile_911_output_ReceivedOn_06232026\Centerline_Shapefile_911_output\Centerline_Shapefile_911_output_9_3.gdb'
     e911_dl_url = 'https://data.ct.gov/download/m6xx-nb28/application%2Fx-zip-compressed'
 
-    int_ws = 'memory'
     working_dir = r'C:\Users\bergmannc\Documents\Geocoder_Working'
 
+
     run_dir = os.path.join(working_dir,f'{now_str}_Geolocator')
+    iprint(f'Creating Run Directory: {run_dir}')
     if not os.path.isdir(run_dir):
         os.mkdir(run_dir)
 
     output_dir = os.path.join(run_dir,'ouput')
+    iprint(f'Creating output Directory: {output_dir}')
     if not os.path.isdir(output_dir):
         os.mkdir(output_dir)
 
     input_dir = os.path.join(run_dir,'input')
+    iprint(f'Creating input Directory: {input_dir}')
     if not os.path.isdir(input_dir):
         os.mkdir(input_dir)
 
     e911_dir = os.path.join(input_dir,'E911')
+    iprint(f'Creating E911 Directory: {e911_dir}')
     if not os.path.isdir(e911_dir):
         os.mkdir(e911_dir)
 
     cl_dir = os.path.join(input_dir,'Centerlines')
+    iprint(f'Creating Centerlines Directory: {e911_dir}')
     if not os.path.isdir(cl_dir):
         os.mkdir(cl_dir)
+
+    iprint(f'Copying Centerline Data from {centerline_src}')
     input_cl_gdb = shutil.copytree(centerline_src,os.path.join(cl_dir,os.path.basename(os.path.normpath(centerline_src))))
     centerline = os.path.join(input_cl_gdb,'CT911_roads')
     with open(os.path.join(cl_dir,'readme.txt'),'w') as readme:
         now_ts = datetime.datetime.now().strftime('%m-%d-%Y')
         readme.write(f'Centerline data copied on {now_ts} from {centerline_src} to this location')
 
+    int_ws = os.path.join(run_dir,'intermediate_data.gdb')
+    iprint(f'Creating intermediate geodatabase: {int_ws}')
+    if not os.path.isdir(int_ws):
+        arcpy.management.CreateFileGDB(run_dir, 'intermediate_data.gdb')
 
     e911_point_locator = os.path.join(output_dir,'E911PointLoc')
     centerline_locator = os.path.join(output_dir,'CLLoc')
@@ -67,10 +78,11 @@ def init():
     parcels_exp = os.path.join(int_ws,'parcels_exp')
     parcels_split = os.path.join(int_ws,'parcels_split')
     parcels_geo_check = os.path.join(int_ws,'parcels_geo_check')
+    lprint(init_message,log_only=True)
     
-def lprint(val):
-    print(val)
-    with open(os.path.join(run_dir,'runlog.txt'),'w') as log:
+def lprint(val,log_only=False):
+    if not log_only: print(val)
+    with open(os.path.join(run_dir,'runlog.txt'),'a') as log:
         log.write(f'{'\n' if val[0:2] != '\n' else ''}{val}')
 
 def downloadE911Data():
@@ -171,8 +183,8 @@ def preprocessParcels():
     parcels_skipped_both = 'parcels_skipped_both'
     arcpy.management.MakeFeatureLayer(parcels_split, parcels_skipped_both, where_clause='NOT (AddNum IS NOT NULL AND CAST(AddNum AS INT) <> 0 AND AddNum <> \'\') AND NOT ((geo_check <> \'null geometry\' And Shape_Area > 1) Or geo_check IS NULL)')
 
-    exported_parcel_ct = [1 for row in arcpy.da.SearchCursor(parcels_exp)]
-    raw_parcel_ct = [1 for row in arcpy.da.SearchCursor(parcels)]
+    exported_parcel_ct = len([1 for row in arcpy.da.SearchCursor(parcels_exp,['ObjectID'])])
+    raw_parcel_ct = len([1 for row in arcpy.da.SearchCursor(parcels,['ObjectID'])])
     parcels_skipped_noloc_ct = raw_parcel_ct - exported_parcel_ct
 
     
@@ -338,7 +350,6 @@ def validateSkippedParcels():
     address_locator=comp_locator,
     in_address_fields="'Single Line Input' Location VISIBLE NONE",
     out_feature_class=parcels_skippedgeo_located,
-    out_relationship_type="STATIC",
     country=None,
     location_type="ROUTING_LOCATION",
     category=None,
@@ -352,11 +363,11 @@ def validateSkippedParcels():
 
 def main():
     init()
-    lprint(f'Run Time: {now.strftime('%m-%d-%Y %H:%M:%S')}')
     downloadE911Data()
     preprocessParcels()
     generateLocators()
     validateSkippedParcels()
+    lprint(f'\n\nLocator Generated. Script Completed Successfully! (Run Time: {(datetime.datetime.now()-now).total_seconds() / 60} minutes)')
 
 if __name__ == '__main__':
     main()
