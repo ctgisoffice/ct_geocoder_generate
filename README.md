@@ -49,7 +49,10 @@ The parcel datasets must be preprocessed in order to be used as a source for the
     - Parcel Locator (ParcelLoc.loc)
     - Centerlines Locator (CLLoc.loc)
 
-6. Create the composite locator from the 3 locators created in Step 5 using the [Create Composite Address Locator](https://doc.esri.com/en/arcgis-pro/latest/tool-reference/geocoding/create-composite-address-locator.html?tabs=dialog) tool (CompLoc.loc)
+6. Create the composite locator from the 3 locators created in Step 5 using the [Create Composite Address Locator](https://doc.esri.com/en/arcgis-pro/latest/tool-reference/geocoding/create-composite-address-locator.html?tabs=dialog) tool (CompLoc.loc) with the following fallback order
+    1. E911 Point Address Locator
+    2. Parcel Locator
+    3. Centerlines Locator
 7. Validate the parcels that were not added to the locator due to corrupt geometry by geocoding the addresses in the parcel "Location" field using the output composite locator from Step 6. Log each skipped parcel that cannot be matched with the composite locator.
 
 ### Locator Field Mapping
