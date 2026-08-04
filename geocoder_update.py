@@ -205,9 +205,7 @@ def preprocessParcels():
 def generateLocators():
     global e911_fc
 
-    # parcels_exp = r'C:\Users\bergmannc\Documents\Geocoder_Working\Test_Intermediate_Data.gdb\parcels_exp'
-    # parcels_split = r'C:\Users\bergmannc\Documents\Geocoder_Working\Test_Intermediate_Data.gdb\parcels_split'
-    # parcels_geo_check = r'C:\Users\bergmannc\Documents\Geocoder_Working\Test_Intermediate_Data.gdb\parcels_geo_check'
+
     lprint('\n\n-----Generating Locators-----')
     e911_ref_string = f'\'{e911_fc}\' PointAddress'
     lprint('Creating E911 Point Locator')
@@ -307,7 +305,7 @@ def generateLocators():
 
     lprint('Creating Composite Locator')
     lprint('\tConstructing Field Map')
-
+    
     fm_strings = ['Address "Address or Place" true true false 150 Text 0 0,First,#,',
                 'Address2 "Address2" true true false 150 Text 0 0,First,#,',
                 'Address3 "Address3" true true false 150 Text 0 0,First,#,',
@@ -325,7 +323,7 @@ def generateLocators():
         src_str = ','.join([f'{l}.loc,{fm.split(' ')[0]},0,-1' for l in [e911_point_locator,parcel_locator,centerline_locator]])
         comp_field_map += f'{src_str};'
 
-    locators_str = ';'.join([f'{l} {os.path.basename(l).split('.')[0]}' for l in [e911_point_locator,parcel_locator,centerline_locator]])
+    locators_str = ';'.join([f'{l}.loc {os.path.basename(l).split('.')[0]}' for l in [e911_point_locator,parcel_locator,centerline_locator]])
 
     lprint('\tGenerating Locator')
     arcpy.geocoding.CreateCompositeAddressLocator(
@@ -335,7 +333,7 @@ def generateLocators():
         in_result_ordering="E911PointLoc.PointAddress,ParcelLoc.Parcel,CLLoc.StreetAddress"
         )
     lprint('\tComposite Locator Created Successfully')
-
+    
     
 def validateSkippedParcels():
     lprint('\n\n------Validating Composite Geolocator Against Parcels with Invalid Geometry-----')
