@@ -1,5 +1,5 @@
 # =====================================================================
-# Script: Geocoder Automation Pipeline
+# Script: Geocoder Generation Automation Pipeline
 # Purpose:
 #     Provides end‑to‑end automation for downloading, preprocessing,
 #     cleaning, validating, and geocoding Connecticut E911 and parcel
