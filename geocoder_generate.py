@@ -7,7 +7,7 @@
 #     locators, then validates results using external datasets.
 # Code Author: Colin Bergmann
 # AI Disclosure: 
-#     All executable code was created and written by a human being.
+#     All executable code was written by a human being.
 #     Desciptive comments were drafted with Microsoft co-pilot and 
 #     reviewed/modified by a human.       
 # =====================================================================
@@ -81,25 +81,33 @@ def cleanLocation(loc_val, loc1_val):
     # ---------------------------------------------
     def listSplitAddresses(address_text):
         """
-        Converts address ranges into a list of discrete addresses.
+        Converts address ranges into a list of discrete addresses with detection for odd and even numbering schemes.
+        If the ends of the range are either both odd or both even, take every other address in range,
+        Otherwise, only take the ends of the range
 
         Example:
-            '100-103 Elm St' -> ['100 Elm St', '101 Elm St', ...]
+            '100-104 Elm St' -> ['100 Elm St', '102 Elm St', '104 Elm St']
+            '100-105 Elm St' -> ['100 Elm St','105 Elm St']
         """
         out_list = []
         loc_base = " ".join(address_text.split(" ")[1:])  # street name part
         min_add_num = int(address_text.split(" ")[0].split("-")[0])
         max_add_num = int(address_text.split(" ")[0].split("-")[1])
+        full_range = min_add_num % 2 == max_add_num % 2
+        if full_range:
+            for i in range(min_add_num, max_add_num + 1,2):
+                out_list.append(f"{i} {loc_base}")
+        else:
+            out_list.append(f"{min_add_num} {loc_base}")
+            out_list.append(f"{max_add_num} {loc_base}")
 
-        for i in range(min_add_num, max_add_num + 1):
-            out_list.append(f"{i} {loc_base}")
 
         return out_list
 
     # Gather both possible locations
     loc_vals = [loc_val, loc1_val]
     location_clean = []
-    test_all = False
+    test_all = True
 
     # Detect ranged addresses (e.g., "100-104")
     multi_add_num = [
@@ -164,8 +172,9 @@ def cleanLocation(loc_val, loc1_val):
                 location_clean.append(loc)
             elif len(loc1) > len(loc):
                 location_clean.append(loc1)
+            #if all other fallback conditions are not met, fall back to first input location
             else:
-                location_clean.append("")
+                location_clean.append(loc)
 
     # Standardize suffix “LA” → “LANE”
     location_clean = [re.sub(r" LA$", " LANE", l) for l in location_clean]
@@ -759,8 +768,8 @@ def validateSkippedParcels(gc,parcels_skipped_geo):
 
     gc.lprint("\nExporting Parcels with Corrupt Geometries to Table")
 
-    parcels_skippedgeo_table = os.path.join(gc.int_ws, "parcels_skippedgeo_table")
-    parcels_skippedgeo_located = os.path.join(gc.int_ws, "parcels_skippedgeo_located")
+    parcels_skippedgeo_table = os.path.join(gc.parcel_ws, "parcels_skippedgeo_table")
+    parcels_skippedgeo_located = os.path.join(gc.parcel_ws, "parcels_skippedgeo_located")
 
     # Export problematic parcels to a standalone table
     arcpy.conversion.ExportTable(parcels_skipped_geo, parcels_skippedgeo_table)
@@ -799,13 +808,13 @@ def validateSkippedParcels(gc,parcels_skipped_geo):
 # ---------------------------------------------------------
 # validateLocator
 # ---------------------------------------------------------
-def validateLocator(gc):
+def validateLocators(gc):
     """
-    Validates the composite locator using an external dataset
+    Validates all output locators using an external dataset
     (CT Child Care and Youth Camp Licensing Program). Produces:
 
       - Match status breakdown (Matched / Unmatched / Tied)
-      - Locator usage distribution
+      - Locator usage distribution (For composite geolocator only)
       - Average match score
 
     Parameters
@@ -813,7 +822,7 @@ def validateLocator(gc):
     gc : GeocoderOutput
         Contains directories and paths used for validation processing.
     """
-    gc.lprint("\n\n-------------Validating Output Composite Locator---------------")
+    gc.lprint("\n\n-------------Validating Output Locators---------------")
 
     val_input_dl_url = (
         "https://data.ct.gov/api/v3/views/h8mr-dn95/export.csv"
@@ -836,71 +845,76 @@ def validateLocator(gc):
         readme.write(f"{val_input} data downloaded on {now_ts} from {val_input_dl_url}")
 
     gc.lprint("-Geocoding Addresses")
+    locators = [{'name':'CTCompLoc','locator':gc.comp_locator,'children':["E911PointLoc", "CLLoc", "ParcelLoc"]},
+                {'name':'E911PointLoc','locator':gc.e911_point_locator,'children':None},
+                {'name':'ParcelLoc','locator':gc.parcel_locator,'children':None},
+                {'name':'CLLoc','locator':gc.centerline_locator,'children':None}]
+    for this_loc in locators:
+        val_geocoded = os.path.join(gc.val_ws, f"ValidationData_geocoded_{this_loc['name']}")
 
-    val_geocoded = os.path.join(gc.val_ws, "ChildCareAndYouthCampLicensingProgramData_geocoded")
+        # Geocode using composite locator with standard US address roles
+        arcpy.geocoding.GeocodeAddresses(
+            in_table=val_input,
+            address_locator=this_loc['locator'],
+            in_address_fields=(
+                "'Address or Place' Address2 VISIBLE NONE;"
+                "Address2 <None> VISIBLE NONE;"
+                "Address3 <None> VISIBLE NONE;"
+                "Neighborhood <None> VISIBLE NONE;"
+                "City City VISIBLE NONE;"
+                "County <None> VISIBLE NONE;"
+                "State StateCode VISIBLE NONE;"
+                "ZIP ZipCode VISIBLE NONE;"
+                "ZIP4 <None> VISIBLE NONE;"
+                "Country <None> VISIBLE NONE"
+            ),
+            out_feature_class=val_geocoded,
+            out_relationship_type="STATIC",
+            location_type="ADDRESS_LOCATION",
+            output_fields="ALL",
+            match_narrative="ADD_MATCH_NARRATIVE"
+        )
 
-    # Geocode using composite locator with standard US address roles
-    arcpy.geocoding.GeocodeAddresses(
-        in_table=val_input,
-        address_locator=gc.comp_locator,
-        in_address_fields=(
-            "'Address or Place' Address2 VISIBLE NONE;"
-            "Address2 <None> VISIBLE NONE;"
-            "Address3 <None> VISIBLE NONE;"
-            "Neighborhood <None> VISIBLE NONE;"
-            "City City VISIBLE NONE;"
-            "County <None> VISIBLE NONE;"
-            "State StateCode VISIBLE NONE;"
-            "ZIP ZipCode VISIBLE NONE;"
-            "ZIP4 <None> VISIBLE NONE;"
-            "Country <None> VISIBLE NONE"
-        ),
-        out_feature_class=val_geocoded,
-        out_relationship_type="STATIC",
-        location_type="ADDRESS_LOCATION",
-        output_fields="ALL",
-        match_narrative="ADD_MATCH_NARRATIVE"
-    )
+        gc.lprint("-Reading Geocoded Results")
 
-    gc.lprint("-Reading Geocoded Results")
+        status_vals = []
+        scores = []
+        locs = []
 
-    status_vals = []
-    scores = []
-    locs = []
+        # Map locator codes to human-readable labels
+        c_dict = {"M": "Matched", "U": "Unmatched", "T": "Tied"}
+        loc_fields = ["Status", "Score"]
+        if this_loc['children'] is not None: loc_fields.append('Loc_name')
+        with arcpy.da.SearchCursor(val_geocoded,loc_fields) as cursor:
+            for row in cursor:
+                status_vals.append(row[0])
+                scores.append(row[1])
+                if this_loc['children'] is not None: locs.append(row[2])
 
-    # Map locator codes to human-readable labels
-    c_dict = {"M": "Matched", "U": "Unmatched", "T": "Tied"}
-    loc_names = ["E911PointLoc", "CLLoc", "ParcelLoc"]
+        # ---------------------------------------------------------
+        # Validation Report
+        # ---------------------------------------------------------
+        gc.lprint(f"\n\n===============Validation Report ({this_loc['name']})=================")
+        gc.lprint(f"\nTotal Input Addresses: {len(status_vals)}")
 
-    with arcpy.da.SearchCursor(val_geocoded, ["Status", "Score", "Loc_name"]) as cursor:
-        for row in cursor:
-            status_vals.append(row[0])
-            scores.append(row[1])
-            locs.append(row[2])
+        gc.lprint("\nMatch Statuses:")
+        for code, desc in c_dict.items():
+            count = status_vals.count(code)
+            perc = round(count / len(status_vals) * 100, 2)
+            gc.lprint(f"\t-{desc}: {count} ({perc}%)")
 
-    # ---------------------------------------------------------
-    # Validation Report
-    # ---------------------------------------------------------
-    gc.lprint("\n\n===============Validation Report=================")
-    gc.lprint(f"\nTotal Input Addresses: {len(status_vals)}")
+        if this_loc['children'] is not None:
+            gc.lprint("\nLocators Used for Matched and Tied Results:")
+            tot_matched_locs = len(locs) - status_vals.count("U")
 
-    gc.lprint("\nMatch Statuses:")
-    for code, desc in c_dict.items():
-        count = status_vals.count(code)
-        perc = round(count / len(status_vals) * 100, 2)
-        gc.lprint(f"\t-{desc}: {count} ({perc}%)")
+            for l in this_loc['children']:
+                l_count = locs.count(l)
+                l_perc = round(l_count / tot_matched_locs * 100, 2)
+                gc.lprint(f"\t-{l}: {l_count} ({l_perc}%)")
 
-    gc.lprint("\nLocators Used for Matched and Tied Results:")
-    tot_matched_locs = len(locs) - status_vals.count("U")
-
-    for l in loc_names:
-        l_count = locs.count(l)
-        l_perc = round(l_count / tot_matched_locs * 100, 2)
-        gc.lprint(f"\t-{l}: {l_count} ({l_perc}%)")
-
-    gc.lprint(f"Average Match Score: {round(sum(scores) / len(scores), 2)}")
-    gc.lprint("\n==================================================")
-    gc.lprint("\n----------------------------------------------------------------")
+        gc.lprint(f"Average Match Score (Excluding Unmatched Addresses): {round(sum(scores) / (len(scores)-scores.count(0)), 2)}")
+        gc.lprint("\n==================================================")
+        gc.lprint("\n----------------------------------------------------------------")
 
 
 # ---------------------------------------------------------
@@ -934,7 +948,7 @@ def main():
     processed_parcels, parcels_skipped_geo = preprocessParcels(gc)
     generateLocators(gc, processed_parcels)
     validateSkippedParcels(gc,parcels_skipped_geo)
-    validateLocator(gc)
+    validateLocators(gc)
 
     gc.lprint(
         f"\n\nLocator Generated. Script Completed Successfully! "

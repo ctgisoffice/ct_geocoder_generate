@@ -5,14 +5,17 @@
 1. [Overview](#overview)
 2. [Methodology](#methodology)
     - [Participating Datasets](#participating-datasets)
+    - [Configuration File](#configuration-file)
     - [Parcel Data Preprocessing](#parcel-data-preprocessing)
+    - [Logging and Validation](#logging-and-validation)
     - [Workflow/Pseudocode](#workflow)
     - [Locator Field Mapping](#locator-field-mapping) 
-3. [Instructions](#instructions)
+3. [Guidance for Users](#guidance-for-users)
+4. [Run Directory Structure](#run-directory-structure)
 
 
 ## Overview
-This script generates a composite geolocater (.loc) for the state of Connecticut using three different addressing data sources
+This script generates a composite geolocater (.loc) for the state of Connecticut using three different addressing data sources: E911 Address Points, Statewide CAMA and Parcel Data, and Connecticut Road Centerlines. This script automatically pulls the latest version of each dataset from their respective sources, performs pre processing operations to increase locator validity, creates individual locators for each dataset, and aggregates the three locators into a composite locator.
 
 ## Methodology
 
@@ -20,14 +23,16 @@ This script generates a composite geolocater (.loc) for the state of Connecticut
 - [Connecticut CAMA and Parcel Layer](https://ctmaps.maps.arcgis.com/home/item.html?id=82a733423a244c43a9d4bf552954cea9#overview)
 - [Connecticut 9-1-1 Address Points](https://data.ct.gov/Public-Safety/Connecticut-9-1-1-Address-Points/m6xx-nb28/about_data)
 - Connecticut Road Centerlines 
+    - <em>Note: This dataset does not have a publicly available feature service. The version used to create the locator is stored on the State of Connecticut network and is periodically refreshed.</em>
 
 ### Parcel Data Preprocessing
-The parcel datasets must be preprocessed in order to be used as a source for the ArcGIS [Create Locator](https://doc.esri.com/en/arcgis-pro/latest/tool-reference/geocoding/create-locator.html?tabs=dialog) tool
+The Connecticut CAMA and Parcel Layer undergoes several preprocessing steps to enhance the validity of the output locator.
 
 1. Export the parcel dataset and apply the following query to filter out parcels without the necessary addressing attributes:
     ```SQL
-    Location IS NOT NULL
+    Location IS NOT NULL OR Location1 IS NOT NULL
     ```
+2. 
 2. Trim the Location field by removing any leading or trailing whitespaces
 3. Run the [Split Address Into Components](https://doc.esri.com/en/arcgis-pro/latest/tool-reference/geocoding/split-address-into-components.html?tabs=dialog) tool with the Input Address Field set to "Location"
 4. Run the [Check Geometry](https://doc.esri.com/en/arcgis-pro/latest/tool-reference/data-management/check-geometry.html?tabs=dialog) Tool
@@ -38,6 +43,11 @@ The parcel datasets must be preprocessed in order to be used as a source for the
     AddNum IS NOT NULL AND CAST(AddNum AS INT) <> 0 AND AddNum <> '' AND ((geo_check <> 'null geometry' And Shape_Area > 1) Or geo_check IS NULL)
     ```
     This query filters out any corrupted geometry that will prevent the Create Locator tool from running and filter out any records where the Address Number is invalid.
+
+### Configuration File
+
+
+### Logging and Validation
 
 ### Workflow/Pseudocode
 1. Initialize [Run Directory](#run-directory-structure)
@@ -54,6 +64,8 @@ The parcel datasets must be preprocessed in order to be used as a source for the
     2. Parcel Locator
     3. Centerlines Locator
 7. Validate the parcels that were not added to the locator due to corrupt geometry by geocoding the addresses in the parcel "Location" field using the output composite locator from Step 6. Log each skipped parcel that cannot be matched with the composite locator.
+
+
 
 ### Locator Field Mapping
 
@@ -124,7 +136,7 @@ The parcel datasets must be preprocessed in order to be used as a source for the
     
 
 
-## Instructions
+## Guidance for Users
 
 1. Clone the github repo to a location on your local machine
 2. Examine the E911, Parcel, and Centerline data sources in the "init()" function and ensure they are updated with the location of the latest input layers

@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>readme</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="README_files/libs/clipboard/clipboard.min.js"></script>
+<script src="README_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="README_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="README_files/libs/quarto-html/popper.min.js"></script>
+<script src="README_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="README_files/libs/quarto-html/anchor.min.js"></script>
+<link href="README_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="README_files/libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="README_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="README_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="README_files/libs/bootstrap/bootstrap-215b371544c282197b31c8aa00ce3677.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+
+
+
+<section id="ct-gis-office-composite-geolocator-creation-script" class="level1">
+<h1>CT GIS Office Composite Geolocator Creation Script</h1>
+<section id="table-of-contents" class="level2">
+<h2 class="anchored" data-anchor-id="table-of-contents">Table of Contents</h2>
+<ol type="1">
+<li><a href="#overview">Overview</a></li>
+<li><a href="#methodology">Methodology</a>
+<ul>
+<li><a href="#participating-datasets">Participating Datasets</a></li>
+<li><a href="#configuration-file">Configuration File</a></li>
+<li><a href="#parcel-data-preprocessing">Parcel Data Preprocessing</a></li>
+<li><a href="#logging-and-validation">Logging and Validation</a></li>
+<li><a href="#workflow">Workflow/Pseudocode</a></li>
+<li><a href="#locator-field-mapping">Locator Field Mapping</a></li>
+</ul></li>
+<li><a href="#guidance-for-users">Guidance for Users</a></li>
+<li><a href="#run-directory-structure">Run Directory Structure</a></li>
+</ol>
+</section>
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<p>This script generates a composite geolocater (.loc) for the state of Connecticut using three different addressing data sources: E911 Address Points, Statewide CAMA and Parcel Data, and Connecticut Road Centerlines. This script automatically pulls the latest version of each dataset from their respective sources, performs pre processing operations to increase locator validity, creates individual locators for each dataset, and aggregates the three locators into a composite locator.</p>
+</section>
+<section id="methodology" class="level2">
+<h2 class="anchored" data-anchor-id="methodology">Methodology</h2>
+<section id="participating-datasets" class="level3">
+<h3 class="anchored" data-anchor-id="participating-datasets">Participating Datasets</h3>
+<ul>
+<li><a href="https://ctmaps.maps.arcgis.com/home/item.html?id=82a733423a244c43a9d4bf552954cea9#overview">Connecticut CAMA and Parcel Layer</a></li>
+<li><a href="https://data.ct.gov/Public-Safety/Connecticut-9-1-1-Address-Points/m6xx-nb28/about_data">Connecticut 9-1-1 Address Points</a></li>
+<li>Connecticut Road Centerlines
+<ul>
+<li><em>Note: This dataset does not have a publicly available feature service. The version used to create the locator is stored on the State of Connecticut network and is periodically refreshed.</em></li>
+</ul></li>
+</ul>
+</section>
+<section id="parcel-data-preprocessing" class="level3">
+<h3 class="anchored" data-anchor-id="parcel-data-preprocessing">Parcel Data Preprocessing</h3>
+<p>The Connecticut CAMA and Parcel Layer undergoes several preprocessing steps to enhance the validity of the output locator.</p>
+<ol type="1">
+<li><p>Export the parcel dataset and apply the following query to filter out parcels without the necessary addressing attributes: <code>SQL  Location IS NOT NULL OR Location1 IS NOT NULL</code></p></li>
+<li></li>
+<li><p>Trim the Location field by removing any leading or trailing whitespaces</p></li>
+<li><p>Run the <a href="https://doc.esri.com/en/arcgis-pro/latest/tool-reference/geocoding/split-address-into-components.html?tabs=dialog">Split Address Into Components</a> tool with the Input Address Field set to “Location”</p></li>
+<li><p>Run the <a href="https://doc.esri.com/en/arcgis-pro/latest/tool-reference/data-management/check-geometry.html?tabs=dialog">Check Geometry</a> Tool</p></li>
+<li><p>Create the field “geo_check” in output feature class from Step 3 and populate it by joining the output check geometry table (Check Geometry Table “FEATURE_ID” = Parcels “ObjectID”) and setting geo_check equal to the “PROBLEM” field from the check geometry table</p></li>
+<li><p>Apply the following query to the parcels feature class from Step 5:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>AddNum <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">AND</span> <span class="fu">CAST</span>(AddNum <span class="kw">AS</span> <span class="dt">INT</span>) <span class="op">&lt;&gt;</span> <span class="dv">0</span> <span class="kw">AND</span> AddNum <span class="op">&lt;&gt;</span> <span class="st">''</span> <span class="kw">AND</span> ((geo_check <span class="op">&lt;&gt;</span> <span class="st">'null geometry'</span> <span class="kw">And</span> Shape_Area <span class="op">&gt;</span> <span class="dv">1</span>) <span class="kw">Or</span> geo_check <span class="kw">IS</span> <span class="kw">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This query filters out any corrupted geometry that will prevent the Create Locator tool from running and filter out any records where the Address Number is invalid.</p></li>
+</ol>
+</section>
+<section id="configuration-file" class="level3">
+<h3 class="anchored" data-anchor-id="configuration-file">Configuration File</h3>
+</section>
+<section id="logging-and-validation" class="level3">
+<h3 class="anchored" data-anchor-id="logging-and-validation">Logging and Validation</h3>
+</section>
+<section id="workflowpseudocode" class="level3">
+<h3 class="anchored" data-anchor-id="workflowpseudocode">Workflow/Pseudocode</h3>
+<ol type="1">
+<li>Initialize <a href="#run-directory-structure">Run Directory</a></li>
+<li>Copy the Centerlines dataset to the run directory</li>
+<li>Download the E911 Point Address dataset to the run directory</li>
+<li>Preprocess the Parcels dataset</li>
+<li>Create locators using the 3 input datasets with the appropriate <a href="#locator-field-mapping">field mapping</a> using the <a href="https://doc.esri.com/en/arcgis-pro/latest/tool-reference/geocoding/create-locator.html?tabs=dialog">Create Locator</a>
+<ul>
+<li>E911 Point Address Locator (E911PointLoc.loc)</li>
+<li>Parcel Locator (ParcelLoc.loc)</li>
+<li>Centerlines Locator (CLLoc.loc)</li>
+</ul></li>
+<li>Create the composite locator from the 3 locators created in Step 5 using the <a href="https://doc.esri.com/en/arcgis-pro/latest/tool-reference/geocoding/create-composite-address-locator.html?tabs=dialog">Create Composite Address Locator</a> tool (CompLoc.loc) with the following fallback order
+<ol type="1">
+<li>E911 Point Address Locator</li>
+<li>Parcel Locator</li>
+<li>Centerlines Locator</li>
+</ol></li>
+<li>Validate the parcels that were not added to the locator due to corrupt geometry by geocoding the addresses in the parcel “Location” field using the output composite locator from Step 6. Log each skipped parcel that cannot be matched with the composite locator.</li>
+</ol>
+</section>
+<section id="locator-field-mapping" class="level3">
+<h3 class="anchored" data-anchor-id="locator-field-mapping">Locator Field Mapping</h3>
+<section id="e911-point-address-locator-field-mapping" class="level4">
+<h4 class="anchored" data-anchor-id="e911-point-address-locator-field-mapping">E911 Point Address Locator Field Mapping</h4>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Locator Field</th>
+<th>Input Dataset Field</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FEATURE_ID</td>
+<td>Site_NGUID</td>
+</tr>
+<tr class="even">
+<td>HOUSE_NUMBER</td>
+<td>Add_Number</td>
+</tr>
+<tr class="odd">
+<td>STREET_PREFIX_DIR</td>
+<td>St_PreDir</td>
+</tr>
+<tr class="even">
+<td>STREET_PREFIX_TYPE</td>
+<td>St_PreTyp</td>
+</tr>
+<tr class="odd">
+<td>STREET_NAME</td>
+<td>St_Name</td>
+</tr>
+<tr class="even">
+<td>STREET_SUFFIX_TYPE</td>
+<td>St_PosTyp</td>
+</tr>
+<tr class="odd">
+<td>STREET_SUFFIX_DIR</td>
+<td>St_PosDir</td>
+</tr>
+<tr class="even">
+<td>SUB_ADDRESS_UNIT</td>
+<td>Unit</td>
+</tr>
+<tr class="odd">
+<td>SUB_ADDRESS_ROOM</td>
+<td>Room</td>
+</tr>
+<tr class="even">
+<td>SUBREGION</td>
+<td>County</td>
+</tr>
+<tr class="odd">
+<td>REGION</td>
+<td>State</td>
+</tr>
+<tr class="even">
+<td>COUNTRY</td>
+<td>Country</td>
+</tr>
+<tr class="odd">
+<td>CITY</td>
+<td>Inc_Muni</td>
+</tr>
+<tr class="even">
+<td>POSTAL</td>
+<td>Post_Code</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="parcel-locator-field-mapping" class="level4">
+<h4 class="anchored" data-anchor-id="parcel-locator-field-mapping">Parcel Locator Field Mapping</h4>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Locator Field</th>
+<th>Input Dataset Field</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PARCEL_NAME</td>
+<td>ObjectID</td>
+</tr>
+<tr class="even">
+<td>HOUSE_NUMBER</td>
+<td>AddNum</td>
+</tr>
+<tr class="odd">
+<td>STREET_PREFIX_DIR</td>
+<td>StPreDir</td>
+</tr>
+<tr class="even">
+<td>STREET_PREFIX_TYPE</td>
+<td>StPreType</td>
+</tr>
+<tr class="odd">
+<td>STREET_NAME</td>
+<td>StName</td>
+</tr>
+<tr class="even">
+<td>STREET_SUFFIX_TYPE</td>
+<td>StType</td>
+</tr>
+<tr class="odd">
+<td>STREET_SUFFIX_DIR</td>
+<td>StDir</td>
+</tr>
+<tr class="even">
+<td>SUB_ADDRESS_UNIT</td>
+<td>UnitName</td>
+</tr>
+<tr class="odd">
+<td>SUB_ADDRESS_UNIT_TYPE</td>
+<td>UnitType</td>
+</tr>
+<tr class="even">
+<td>SUB_ADDRESS_LEVEL</td>
+<td>LevelName</td>
+</tr>
+<tr class="odd">
+<td>SUB_ADDRESS_LEVEL_TYPE</td>
+<td>LevelType</td>
+</tr>
+<tr class="even">
+<td>SUB_ADDRESS_BUILDING_UNIT</td>
+<td>BuildingUnit</td>
+</tr>
+<tr class="odd">
+<td>SUB_ADDRESS_BUILDING_UNIT_TYPE</td>
+<td>BuildingType</td>
+</tr>
+<tr class="even">
+<td>CITY</td>
+<td>Town_Name</td>
+</tr>
+<tr class="odd">
+<td>REGION_ABBR</td>
+<td>Mailing_State</td>
+</tr>
+<tr class="even">
+<td>ZONE</td>
+<td>Zone</td>
+</tr>
+<tr class="odd">
+<td>POSTAL</td>
+<td>Property_Zip</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="centerline-locator-field-mapping" class="level4">
+<h4 class="anchored" data-anchor-id="centerline-locator-field-mapping">Centerline Locator Field Mapping</h4>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Locator Field</th>
+<th>Input Dataset Field</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HOUSE_NUMBER_FROM_LEFT</td>
+<td>FromAddr_L</td>
+</tr>
+<tr class="even">
+<td>HOUSE_NUMBER_TO_LEFT</td>
+<td>ToAddr_L</td>
+</tr>
+<tr class="odd">
+<td>HOUSE_NUMBER_FROM_RIGHT</td>
+<td>FromAddr_R</td>
+</tr>
+<tr class="even">
+<td>HOUSE_NUMBER_TO_RIGHT</td>
+<td>ToAddr_R</td>
+</tr>
+<tr class="odd">
+<td>PARITY_LEFT</td>
+<td>Parity_L</td>
+</tr>
+<tr class="even">
+<td>PARITY_RIGHT</td>
+<td>Parity_R</td>
+</tr>
+<tr class="odd">
+<td>STREET_PREFIX_DIR</td>
+<td>St_PreDir</td>
+</tr>
+<tr class="even">
+<td>STREET_PREFIX_TYPE</td>
+<td>St_PreTyp</td>
+</tr>
+<tr class="odd">
+<td>STREET_NAME</td>
+<td>St_Name</td>
+</tr>
+<tr class="even">
+<td>STREET_SUFFIX_TYPE</td>
+<td>St_PosTyp</td>
+</tr>
+<tr class="odd">
+<td>STREET_SUFFIX_DIR</td>
+<td>St_PosDir</td>
+</tr>
+<tr class="even">
+<td>CITY_LEFT</td>
+<td>IncMuni_L</td>
+</tr>
+<tr class="odd">
+<td>CITY_RIGHT</td>
+<td>IncMuni_R</td>
+</tr>
+<tr class="even">
+<td>SUBREGION_LEFT</td>
+<td>Country_L</td>
+</tr>
+<tr class="odd">
+<td>SUBREGION_RIGHT</td>
+<td>Country_R</td>
+</tr>
+<tr class="even">
+<td>REGION_LEFT</td>
+<td>State_L</td>
+</tr>
+<tr class="odd">
+<td>POSTAL_LEFT</td>
+<td>PostCode_L</td>
+</tr>
+<tr class="even">
+<td>POSTAL_RIGHT</td>
+<td>PostCode_R</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</section>
+<section id="guidance-for-users" class="level2">
+<h2 class="anchored" data-anchor-id="guidance-for-users">Guidance for Users</h2>
+<ol type="1">
+<li><p>Clone the github repo to a location on your local machine</p></li>
+<li><p>Examine the E911, Parcel, and Centerline data sources in the “init()” function and ensure they are updated with the location of the latest input layers</p>
+<p><strong>Example:</strong> ```python def init(): ###CODE ABOVE OMITTED INTENTIONALLY###</p>
+<p>#parcel service url parcels = ‘https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/arcgis/rest/services/Connecticut_CAMA_and_Parcel_Layer/FeatureServer/0’</p>
+<p>#latest centerline gdb location centerline_src = r’N:Roads_Shapefile_911_output_ReceivedOn_06232026_Shapefile_911_output_Shapefile_911_output_9_3.gdb’</p>
+<p>#latest e911 address point download url e911_dl_url = ‘https://data.ct.gov/download/m6xx-nb28/application%2Fx-zip-compressed’</p>
+<p>###CODE BELOW OMITTED INTENTIONALLY###</p>
+<p>```</p></li>
+<li><p>Update the “working_directory” parameter in the “init()” function to an appropriate location (<em>Note: It is highly suggested to choose a location on your local machine instead of a network location to increase the speed of the script</em>)</p>
+<p><strong>Example:</strong> ```python def init(): ###CODE ABOVE OMITTED INTENTIONALLY###</p>
+<pre><code> #Update this variable to an appropriate location on your local machine
+ working_dir = r'C:\Users\bergmannc\Documents\Geocoder_Working'
+
+ ###CODE BELOW OMITTED INTENTIONALLY###</code></pre>
+<p>```</p></li>
+<li><p>Once the script has completed it’s run, copy the entire run directory created by the script (which includes log files and automated documentation) to the shared drive.</p></li>
+</ol>
+</section>
+<section id="run-directory-structure" class="level2">
+<h2 class="anchored" data-anchor-id="run-directory-structure">Run Directory Structure</h2>
+<pre class="mermaid"><code>flowchart TD
+    working["Working Directory (working_dir)"/] --&gt; run["Run Directory ([YYYYMMDDHHSS]_Geolocator)"/]
+    run --&gt; input[input/]
+    run --&gt; output[output/]
+    run --&gt; intermediate[(intermediate_data.gdb)]
+    run --&gt; runlog[runlog.txt]
+
+    input --&gt; centerlines[Centerlines/]
+    input --&gt; e911[E911/]
+
+    e911 --&gt; e911gdb[(CT911_CTData.gdb)]
+    e911 --&gt; e911readme[readme.txt]
+
+    centerlines --&gt; clgdb[("user-defined centerline_src .gdb")]
+    centerlines --&gt; clreadme[readme.txt]
+
+    output --&gt; clloc[CLLoc.loc]
+    output --&gt; parcelloc[ParcelLoc.loc]
+    output --&gt; e911loc[E911PointLoc.loc]
+    output --&gt; comploc[CTCompLoc.loc]
+
+    intermediate --&gt; parcels_exp[parcels_exp]
+    intermediate --&gt; parcels_split[parcels_split]
+    intermediate --&gt; parcels_geocheck[parcels_geocheck]
+</code></pre>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
