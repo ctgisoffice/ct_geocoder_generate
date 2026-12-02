@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -67,23 +67,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="README_files/libs/clipboard/clipboard.min.js"></script>
 <script src="README_files/libs/quarto-html/quarto.js" type="module"></script>
 <script src="README_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="README_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="README_files/libs/quarto-html/popper.min.js"></script>
 <script src="README_files/libs/quarto-html/tippy.umd.min.js"></script>
 <script src="README_files/libs/quarto-html/anchor.min.js"></script>
 <link href="README_files/libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="README_files/libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="README_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="README_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="README_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="README_files/libs/bootstrap/bootstrap-215b371544c282197b31c8aa00ce3677.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="README_files/libs/bootstrap/bootstrap-943e08653f4bd8ac7ab9292bfc489267.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
 
 </head>
 
-<body class="fullcontent quarto-light">
+<body class="fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
 
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 
 
@@ -94,14 +95,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="table-of-contents">Table of Contents</h2>
 <ol type="1">
 <li><a href="#overview">Overview</a></li>
+<li><a href="#configuration-file">Configuration File</a></li>
+<li><a href="#participating-datasets">Participating Datasets</a></li>
 <li><a href="#methodology">Methodology</a>
 <ul>
-<li><a href="#participating-datasets">Participating Datasets</a></li>
-<li><a href="#configuration-file">Configuration File</a></li>
 <li><a href="#parcel-data-preprocessing">Parcel Data Preprocessing</a></li>
-<li><a href="#logging-and-validation">Logging and Validation</a></li>
+<li><a href="#e911-data-preprocessing">E911 Data Preprocessing</a></li>
 <li><a href="#workflow">Workflow/Pseudocode</a></li>
 <li><a href="#locator-field-mapping">Locator Field Mapping</a></li>
+<li><a href="#logging-and-validation">Logging and Validation</a></li>
 </ul></li>
 <li><a href="#guidance-for-users">Guidance for Users</a></li>
 <li><a href="#run-directory-structure">Run Directory Structure</a></li>
@@ -109,12 +111,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">Overview</h2>
-<p>This script generates a composite geolocater (.loc) for the state of Connecticut using three different addressing data sources: E911 Address Points, Statewide CAMA and Parcel Data, and Connecticut Road Centerlines. This script automatically pulls the latest version of each dataset from their respective sources, performs pre processing operations to increase locator validity, creates individual locators for each dataset, and aggregates the three locators into a composite locator.</p>
+<p>This script generates a composite geolocater (.loc) for the state of Connecticut using three different addressing data sources: E911 Address Points, Statewide CAMA and Parcel Data, and Connecticut Road Centerlines. This script automatically pulls the latest version of each dataset from their respective sources, performs pre processing operations to increase locator validity, creates individual locators for each dataset,aggregates the three locators into a composite locator, and validates both the composite locator and individual locators.</p>
 </section>
-<section id="methodology" class="level2">
-<h2 class="anchored" data-anchor-id="methodology">Methodology</h2>
-<section id="participating-datasets" class="level3">
-<h3 class="anchored" data-anchor-id="participating-datasets">Participating Datasets</h3>
+<section id="configuration-file" class="level2">
+<h2 class="anchored" data-anchor-id="configuration-file">Configuration File</h2>
+<p>The configuration file (config.py) defines the URLs and file paths of the participating data sources and the output and intermediate file locations relative the to user selected run directory location. It also contains a method called createDirectories that initializes the <a href="#run-directory-structure">run directory</a>. The configuration files defaults are outlined in this document (See <a href="#participating-datasets">Participating Datasets</a> and <a href="#run-directory-structure">Run Directory</a>), but can be updated if needed</p>
+</section>
+<section id="participating-datasets" class="level2">
+<h2 class="anchored" data-anchor-id="participating-datasets">Participating Datasets</h2>
+<section id="locator-data-sources" class="level3">
+<h3 class="anchored" data-anchor-id="locator-data-sources">Locator Data Sources</h3>
 <ul>
 <li><a href="https://ctmaps.maps.arcgis.com/home/item.html?id=82a733423a244c43a9d4bf552954cea9#overview">Connecticut CAMA and Parcel Layer</a></li>
 <li><a href="https://data.ct.gov/Public-Safety/Connecticut-9-1-1-Address-Points/m6xx-nb28/about_data">Connecticut 9-1-1 Address Points</a></li>
@@ -124,47 +130,216 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul></li>
 </ul>
 </section>
+<section id="reference-data-sources" class="level3">
+<h3 class="anchored" data-anchor-id="reference-data-sources">Reference Data Sources</h3>
+<ul>
+<li><a href="https://www.arcgis.com/home/item.html?id=d795eaa6ee7a40bdb2efeb2d001bf823#overview">ESRI Living Atlas Census Blocks Layer</a></li>
+</ul>
+</section>
+<section id="validation-data-sources" class="level3">
+<h3 class="anchored" data-anchor-id="validation-data-sources">Validation Data Sources</h3>
+<ul>
+<li><a href="https://data.ct.gov/Business/Child-Care-Youth-Camp-Licensing-Program-Data/h8mr-dn95/about_data">CT Child Care and Youth Camp Licensing Program</a></li>
+</ul>
+</section>
+</section>
+<section id="methodology" class="level2">
+<h2 class="anchored" data-anchor-id="methodology">Methodology</h2>
 <section id="parcel-data-preprocessing" class="level3">
 <h3 class="anchored" data-anchor-id="parcel-data-preprocessing">Parcel Data Preprocessing</h3>
 <p>The Connecticut CAMA and Parcel Layer undergoes several preprocessing steps to enhance the validity of the output locator.</p>
 <ol type="1">
 <li><p>Export the parcel dataset and apply the following query to filter out parcels without the necessary addressing attributes: <code>SQL  Location IS NOT NULL OR Location1 IS NOT NULL</code></p></li>
-<li></li>
-<li><p>Trim the Location field by removing any leading or trailing whitespaces</p></li>
-<li><p>Run the <a href="https://doc.esri.com/en/arcgis-pro/latest/tool-reference/geocoding/split-address-into-components.html?tabs=dialog">Split Address Into Components</a> tool with the Input Address Field set to “Location”</p></li>
+<li><p>Clean and process the parcel location fields (which contain the parcel street address) to determine the authoritative location.</p>
+<div style="background-color: #242526;border-left:5px solid #75a0f0;border-radius:5px;padding:10px">
+<div style="font-size:14px;color: #75a0f0;display:flex;align-items:center">
+<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxZW0iIGhlaWdodD0iMWVtIiB2aWV3Qm94PSIwIDAgMzIgMzIiPgoJPHBhdGggZD0iTTAgMGgzMnYzMkgweiIgZmlsbD0ibm9uZSIgLz4KCTxwYXRoIGZpbGw9IiM3NWEwZjAiIGQ9Ik0xNyAyMnYtOGgtNHYyaDJ2NmgtM3YyaDh2LTJ6TTE2IDhhMS41IDEuNSAwIDEgMCAxLjUgMS41QTEuNSAxLjUgMCAwIDAgMTYgOCIgLz4KCTxwYXRoIGZpbGw9IiM3NWEwZjAiIGQ9Ik0xNiAzMGExNCAxNCAwIDEgMSAxNC0xNGExNCAxNCAwIDAgMS0xNCAxNG0wLTI2YTEyIDEyIDAgMSAwIDEyIDEyQTEyIDEyIDAgMCAwIDE2IDQiIC8+Cjwvc3ZnPgo="><b> &nbsp;Note</b><br>
+</div>
+The parcel dataset contains two fields that potentially contain the parcel address: Location and Location1. In most cases, these fields either contain the same value or one is populated while the other is Null. However, there are some instances where both fields are populated with different values and the script must determine which value to use.
+</div>
+<p><br></p>
+<ul>
+<li><p>Clean both location fields (Location and Location1) by removing any leading, trailing, or intermediate whitespaces.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 53%">
+<col style="width: 46%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Input Value</th>
+<th>Output Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>“&nbsp;&nbsp;123 Main Street”</td>
+<td>“123 Main Street”</td>
+</tr>
+<tr class="even">
+<td>“456 Second Street&nbsp;&nbsp;”</td>
+<td>“456 Second Street”</td>
+</tr>
+<tr class="odd">
+<td>“&nbsp;&nbsp;18 &nbsp;&nbsp;&nbsp; Broadway&nbsp;&nbsp;Boulevard&nbsp;&nbsp;”</td>
+<td>“18 Brodway Boulevard”</td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Determine which address field — Location or Location1 — has the most complete address using the following fallback rules (in order), and assign it as the <b>authoritative location</b>:</p>
+<ol type="1">
+<li><p>If only one location field is populated, use the populated field as the authoritative location.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Location</th>
+<th>Location1</th>
+<th>Authoritative Location</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>123 Main Street</td>
+<td><em>Null</em></td>
+<td>123 Main Street</td>
+</tr>
+<tr class="even">
+<td><em>Null</em></td>
+<td>456 Second Street</td>
+<td>456 Second Street</td>
+</tr>
+<tr class="odd">
+<td>123 Main Street</td>
+<td>456 Second Street</td>
+<td><b>Go to next rule<b></b></b></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Check if either location field has ranged address numbers (e.g., 100-103). Use the field with a larger address number range as the authoritative location. If both location fields have different ranges of the same size, <a href="#address-parsing">parse the ranged addresses</a> from each location field and pairwise compare (denoted below with “::”) each set using the subsequent fallback rules for each pair. | Location | Location1 | Authoritative Location | |——–|——-| ——– | | 1-3 Main Street | 1 Main Street | 1-3 Main Street | | 3 Main Street | 1-3 Main Street | 1-3 Main Street | | 1-5 Main Street | 1-3 Main Street | 1-5 Main Street | | 1-3 Main Street | 2-4 Main Street | <b>Pairwise compare the following address sets using the subsequent rules:</b><br>1 Main Street : : 2 Main Street<br>3 Main Street : : 4 Main Street | | 123 Main Street | 456 Second Street | <b>Go to next rule<b> |</b></b></p></li><b><b>
+<li><p>If only one location field starts with an number, use that field as the authoritative location.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Location</th>
+<th>Location1</th>
+<th>Authoritative Location</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>123 Main Street</td>
+<td>Main Street</td>
+<td>123 Main Street</td>
+</tr>
+<tr class="even">
+<td>Main Street</td>
+<td>123 Main Street</td>
+<td>123 Main Street</td>
+</tr>
+<tr class="odd">
+<td>123 Main Street</td>
+<td>Main Street, 123</td>
+<td>123 Main Street</td>
+</tr>
+<tr class="even">
+<td>123 Main Street</td>
+<td>456 Second Street</td>
+<td><b>Go to next rule</b></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Use the location field with more characters as the authoritative field. | Location | Location1 | Authoritative Location | |——–|——-| ——– | | 123 Main Street | 12 Main Street | 123 Main Street | | 123 Main Street Unit 3 | 123 Main Street | 123 Main St Unit 3 | | 123 Main St | 123 Main Street N | 123 Main Street N | | 123 Main Street | 456 Second Street | 456 Second Street| | 123 Main Street | 456 Main Street | <b>Go to next rule</b>|</p></li>
+<li><p>If none of the previous fallback rules are able to identify an authoritative location value, use the Location field as the authoritative location.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Location</th>
+<th>Location1</th>
+<th>Authoritative Location</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>123 Main Street</td>
+<td>456 Main Street</td>
+<td>456 Main Street</td>
+</tr>
+</tbody>
+</table></li>
+</b></b></ol></li><b><b>
+</b></b></ul></li><b><b>
+<li><p>If the authoratative location is a ranged address (e.g., 1-3 Main St), parse the address range into discrete parcels, each with one address in the range. For example, if a parcel has an authoritative location of 1-3 Main St, reassign that parcel’s address to 1 Main St, duplicate the parcel, and assign the duplicated parcel the address of 3 Main St.</p>
+<pre class="mermaid"><code>---
+title: Ranged Address Parsing Example
+config:
+    layout: elk
+---
+
+flowchart LR
+    main["&lt;b&gt;Original Parcel&lt;/b&gt;&lt;br&gt;1-5 Main St"] --&gt; 1["&lt;b&gt;Original Parcel&lt;/b&gt;&lt;br&gt;1 Main St"]
+    main --&gt; 2["&lt;b&gt;Duplicate of Original Parcel&lt;/b&gt;&lt;br&gt;3 Main St"]
+    main --&gt; 3["&lt;b&gt;Duplicate of Original Parcel&lt;/b&gt;&lt;br&gt;5 Main St"]</code></pre>
+<p><b><a id="address-parsing" href=""></a>Address range parsing:</b></p>
+<ul>
+<li><p>If the minimum and maxiumum number in the address range are either both odd or both even numbers, it is assumed that the range only consists of odd or even numbers, respectively.</p></li>
+<li><p>If either the minimum or maxium numbers in the address range are even and the other is odd, only use the minimum and maximum address numbers for the parsed addresses.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Input Ranged Address</th>
+<th>Output Parsed Addresses</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1-5 Main St</td>
+<td>1 Main St<br>3 Main St<br>5 Main St</td>
+</tr>
+<tr class="even">
+<td>2-6 Main St</td>
+<td>2 Main St<br>4 Main St<br>6 Main St</td>
+</tr>
+<tr class="odd">
+<td>1-6 Main St</td>
+<td>1 Main St<br>6 Main St</td>
+</tr>
+</tbody>
+</table></li>
+</ul></li>
+<li><p>Run the <a href="https://doc.esri.com/en/arcgis-pro/latest/tool-reference/geocoding/split-address-into-components.html?tabs=dialog">Split Address Into Components</a> tool with the Input Address Field set to the authoritative location.</p></li>
 <li><p>Run the <a href="https://doc.esri.com/en/arcgis-pro/latest/tool-reference/data-management/check-geometry.html?tabs=dialog">Check Geometry</a> Tool</p></li>
-<li><p>Create the field “geo_check” in output feature class from Step 3 and populate it by joining the output check geometry table (Check Geometry Table “FEATURE_ID” = Parcels “ObjectID”) and setting geo_check equal to the “PROBLEM” field from the check geometry table</p></li>
+<li><p>Create the field “geo_check” in output feature class from Step 4 and populate it by joining the output check geometry table (Check Geometry Table “FEATURE_ID” = Parcels “ObjectID”) and setting geo_check equal to the “PROBLEM” field from the check geometry table</p></li>
 <li><p>Apply the following query to the parcels feature class from Step 5:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>AddNum <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">AND</span> <span class="fu">CAST</span>(AddNum <span class="kw">AS</span> <span class="dt">INT</span>) <span class="op">&lt;&gt;</span> <span class="dv">0</span> <span class="kw">AND</span> AddNum <span class="op">&lt;&gt;</span> <span class="st">''</span> <span class="kw">AND</span> ((geo_check <span class="op">&lt;&gt;</span> <span class="st">'null geometry'</span> <span class="kw">And</span> Shape_Area <span class="op">&gt;</span> <span class="dv">1</span>) <span class="kw">Or</span> geo_check <span class="kw">IS</span> <span class="kw">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>This query filters out any corrupted geometry that will prevent the Create Locator tool from running and filter out any records where the Address Number is invalid.</p></li>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>AddNum <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">AND</span> <span class="fu">CAST</span>(AddNum <span class="kw">AS</span> <span class="dt">INT</span>) <span class="op">&lt;&gt;</span> <span class="dv">0</span> <span class="kw">AND</span> AddNum <span class="op">&lt;&gt;</span> <span class="st">''</span> <span class="kw">AND</span> ((geo_check <span class="op">&lt;&gt;</span> <span class="st">'null geometry'</span> <span class="kw">And</span> Shape_Area <span class="op">&gt;</span> <span class="dv">1</span>) <span class="kw">Or</span> geo_check <span class="kw">IS</span> <span class="kw">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This query filters out any corrupted geometry that will prevent the Create Locator tool from running and removes any records where the Address Number is invalid.</p></li>
+</b></b></ol><b><b>
+</b></b></section><b><b>
+<section id="e911-data-preprocessing" class="level3">
+<h3 class="anchored" data-anchor-id="e911-data-preprocessing">E911 Data Preprocessing</h3>
+<p>Once the E911 data is downloaded, the FIPS block codes are added to each address point from the <a href="https://www.arcgis.com/home/item.html?id=d795eaa6ee7a40bdb2efeb2d001bf823#overview">ESRI Living Atlas Census Blocks Layer</a> using the following workflow:</p>
+<ol type="1">
+<li>Create a field mappings object that includes all of the fields from the E911 dataset and <b>only</b> the FIPS Code field (GEOID) from the census block dataset</li>
+<li>Run the <a href="https://doc.esri.com/en/arcgis-pro/latest/tool-reference/analysis/spatial-join.html?tabs=dialog">Spatial Join Tool</a> to add the block level FIPS codes to the E911 dataset. | Parameter | Value | |——–|——-| | Target Features | E911 Address Points | | Join Features | Census Blocks | | Output Feature Class | CT911_Address_Points_w_FIPS | | Join Operation | One to One | | Join Type | Keep All | | Field Mapping | Field mappings object created in Step 1 | | Match Option | Intersect |</li>
 </ol>
-</section>
-<section id="configuration-file" class="level3">
-<h3 class="anchored" data-anchor-id="configuration-file">Configuration File</h3>
-</section>
-<section id="logging-and-validation" class="level3">
-<h3 class="anchored" data-anchor-id="logging-and-validation">Logging and Validation</h3>
 </section>
 <section id="workflowpseudocode" class="level3">
 <h3 class="anchored" data-anchor-id="workflowpseudocode">Workflow/Pseudocode</h3>
 <ol type="1">
-<li>Initialize <a href="#run-directory-structure">Run Directory</a></li>
-<li>Copy the Centerlines dataset to the run directory</li>
-<li>Download the E911 Point Address dataset to the run directory</li>
-<li>Preprocess the Parcels dataset</li>
-<li>Create locators using the 3 input datasets with the appropriate <a href="#locator-field-mapping">field mapping</a> using the <a href="https://doc.esri.com/en/arcgis-pro/latest/tool-reference/geocoding/create-locator.html?tabs=dialog">Create Locator</a>
+<li><p>Initialize <a href="#run-directory-structure">Run Directory</a></p></li>
+<li><p>Copy the Centerlines dataset to the run directory</p></li>
+<li><p>Download the E911 Point Address dataset to the run directory</p></li>
+<li><p>Preprocess the E911 Point Address dataset</p></li>
+<li><p>Preprocess the Parcels dataset</p></li>
+<li><p>Log the total number of parcels with valid street addresses and geometries that are able to be added to the parcel locator.</p></li>
+<li><p>Create locators using the 3 input datasets with the appropriate <a href="#locator-field-mapping">field mapping</a> using the <a href="https://doc.esri.com/en/arcgis-pro/latest/tool-reference/geocoding/create-locator.html?tabs=dialog">Create Locator</a></p>
 <ul>
 <li>E911 Point Address Locator (E911PointLoc.loc)</li>
 <li>Parcel Locator (ParcelLoc.loc)</li>
 <li>Centerlines Locator (CLLoc.loc)</li>
 </ul></li>
-<li>Create the composite locator from the 3 locators created in Step 5 using the <a href="https://doc.esri.com/en/arcgis-pro/latest/tool-reference/geocoding/create-composite-address-locator.html?tabs=dialog">Create Composite Address Locator</a> tool (CompLoc.loc) with the following fallback order
-<ol type="1">
-<li>E911 Point Address Locator</li>
-<li>Parcel Locator</li>
-<li>Centerlines Locator</li>
-</ol></li>
-<li>Validate the parcels that were not added to the locator due to corrupt geometry by geocoding the addresses in the parcel “Location” field using the output composite locator from Step 6. Log each skipped parcel that cannot be matched with the composite locator.</li>
+<li><p>Create the composite locator from the 3 locators created in Step 5 using the <a href="https://doc.esri.com/en/arcgis-pro/latest/tool-reference/geocoding/create-composite-address-locator.html?tabs=dialog">Create Composite Address Locator</a> tool (CompLoc.loc) with the following fallback order | Fallback Order | Locator | Locator Name | Locator Type | — | — | — | — | | 1 | E911 Point Address Locator | E911PointLoc.loc | Point Address | | 2 | Parcel Locator | ParcelLoc.loc | Point Address | | 3 | Centerlines Locator | CLLoc.loc | Street Address |</p></li>
+<li><p>Validate the parcels that were not added to the locator due to corrupt geometry by geocoding the addresses in the parcel “Location” field using the output composite locator from Step 6. Log each skipped parcel that cannot be matched with the composite locator.</p></li>
+<li><p>Validate all individual locators and the composite locator using a test dataset</p></li>
 </ol>
 </section>
 <section id="locator-field-mapping" class="level3">
@@ -235,6 +410,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>POSTAL</td>
 <td>Post_Code</td>
 </tr>
+<tr class="odd">
+<td>FIPS_BLOCK_LVL</td>
+<td>FIPS</td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -249,64 +428,64 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td>PARCEL_NAME</td>
-<td>ObjectID</td>
-</tr>
-<tr class="even">
 <td>HOUSE_NUMBER</td>
 <td>AddNum</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>STREET_PREFIX_DIR</td>
 <td>StPreDir</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>STREET_PREFIX_TYPE</td>
 <td>StPreType</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>STREET_NAME</td>
 <td>StName</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>STREET_SUFFIX_TYPE</td>
 <td>StType</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>STREET_SUFFIX_DIR</td>
 <td>StDir</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>SUB_ADDRESS_UNIT</td>
 <td>UnitName</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>SUB_ADDRESS_UNIT_TYPE</td>
 <td>UnitType</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>SUB_ADDRESS_LEVEL</td>
 <td>LevelName</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>SUB_ADDRESS_LEVEL_TYPE</td>
 <td>LevelType</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>SUB_ADDRESS_BUILDING_UNIT</td>
 <td>BuildingUnit</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>SUB_ADDRESS_BUILDING_UNIT_TYPE</td>
 <td>BuildingType</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>CITY</td>
 <td>Town_Name</td>
 </tr>
+<tr class="even">
+<td>REGION</td>
+<td>STATE</td>
+</tr>
 <tr class="odd">
 <td>REGION_ABBR</td>
-<td>Mailing_State</td>
+<td>STATE_CODE</td>
 </tr>
 <tr class="even">
 <td>ZONE</td>
@@ -314,7 +493,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td>POSTAL</td>
-<td>Property_Zip</td>
+<td>ZIP_CODE</td>
+</tr>
+<tr class="even">
+<td>FIPS_TRACT_LVL</td>
+<td>FIPS</td>
+</tr>
+<tr class="odd">
+<td>ZONE</td>
+<td>Zone</td>
 </tr>
 </tbody>
 </table>
@@ -405,59 +592,112 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </section>
 </section>
+<section id="logging-and-validation" class="level3">
+<h3 class="anchored" data-anchor-id="logging-and-validation">Logging and Validation</h3>
+<section id="run-log" class="level4">
+<h4 class="anchored" data-anchor-id="run-log">Run Log</h4>
+<p>The geocoder creation script generates a comprehensive run log (See <a href="#run-directory-structure">Run Directory Structure</a>) that includes the following a print out of the processes performed by the script as well as validation and preprocessing reports.</p>
 </section>
+<section id="data-source-log" class="level4">
+<h4 class="anchored" data-anchor-id="data-source-log">Data Source Log</h4>
+<p>The geocoder creation script generates a readme file the for <a href="#participating-datasets">participating dataset</a> that is copied/downloaded. The readme includes the location from which each dataset was copied and the date and time that it was copied.</p>
+</section>
+<section id="parcel-preprocessing-validation-report" class="level4">
+<h4 class="anchored" data-anchor-id="parcel-preprocessing-validation-report">Parcel Preprocessing Validation &amp; Report</h4>
+<p>During <a href="#parcel-data-preprocessing">parcel preprocessing</a>, parcels with invalid geometries are omitted from the parcel locator. To determine the extent to which these ommitted parcels affect the output geocoding results, any valid address that is skipped due to corrupt geometry of the associated parcel is geocoded with the output composite locator. The number of these address that could not be matched with the composite locator (i.e., do not have any matches in either the E911 or Centerline locators) are reported in the run log.</p>
+<p>Additionally the following metrics resulting parcel preprocessing are reported in the run log: - The number of parcels added to the locator versus the total number of parcels in the source data - The number of parcels omitted due to corrupt geometry - The number of parcels omitted due to missing address numbers (e.g., Address = “Main St”) - The number of parcels omitted due to missing street addresses (i.e., both Location and Location1 are null) - The number of parcels omitted due to <b>both</b> missing address numbers and corrupt geometries - The total number of parcels omitted - The number of parcels with ranged addresses that we parsed into discrete parcels - The number of additional parcels added from the ranged address parsing</p>
+</section>
+<section id="locator-validation-report" class="level4">
+<h4 class="anchored" data-anchor-id="locator-validation-report">Locator Validation &amp; Report</h4>
+<p>Once all locators are created, a test dataset (see <a href="#participating-datasets">Participating Datasets</a>) is geocoded with each one to confirm it’s validity and catch any issues. For each validation run, the following information is reported from the resultant geocoded dataset:</p>
+<ul>
+<li><p>Total Input Addresses<br></p>
+<ul>
+<li><b>Example:</b> 16,274</li>
+</ul></li>
+<li><p>Distributribution of Match Statuses</p>
+<ul>
+<li><b>Example:</b> | Match Status | Total Count | Percentage | |— | — | — | | Matched | 16,076 | 97.78% | | Unmatched | 148 | 0.91% | | Tied | 50 | 0.31% |</li>
+</ul></li>
+<li><p>Distribution of Locators Used for Matched and Tied Results (<b>Composite Locator Only</b>):</p>
+<ul>
+<li><b>Example:</b> | Locator | Count | Percentage | |— | — | — | | E911 Point Locator | 14,246 | 88.34% | | Centerline Locator | 1,385 | 8.59% | | Parcel Locator | 495 | 3.07% |</li>
+</ul></li>
+<li><p>Average Match Score (Excluding Unmatched Addresses)</p>
+<ul>
+<li><b>Example:</b> 98.71%</li>
+</ul></li>
+</ul>
+</section>
+</section>
+</b></b></section><b><b>
 <section id="guidance-for-users" class="level2">
 <h2 class="anchored" data-anchor-id="guidance-for-users">Guidance for Users</h2>
 <ol type="1">
 <li><p>Clone the github repo to a location on your local machine</p></li>
-<li><p>Examine the E911, Parcel, and Centerline data sources in the “init()” function and ensure they are updated with the location of the latest input layers</p>
-<p><strong>Example:</strong> ```python def init(): ###CODE ABOVE OMITTED INTENTIONALLY###</p>
-<p>#parcel service url parcels = ‘https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/arcgis/rest/services/Connecticut_CAMA_and_Parcel_Layer/FeatureServer/0’</p>
-<p>#latest centerline gdb location centerline_src = r’N:Roads_Shapefile_911_output_ReceivedOn_06232026_Shapefile_911_output_Shapefile_911_output_9_3.gdb’</p>
-<p>#latest e911 address point download url e911_dl_url = ‘https://data.ct.gov/download/m6xx-nb28/application%2Fx-zip-compressed’</p>
-<p>###CODE BELOW OMITTED INTENTIONALLY###</p>
-<p>```</p></li>
-<li><p>Update the “working_directory” parameter in the “init()” function to an appropriate location (<em>Note: It is highly suggested to choose a location on your local machine instead of a network location to increase the speed of the script</em>)</p>
-<p><strong>Example:</strong> ```python def init(): ###CODE ABOVE OMITTED INTENTIONALLY###</p>
-<pre><code> #Update this variable to an appropriate location on your local machine
- working_dir = r'C:\Users\bergmannc\Documents\Geocoder_Working'
-
- ###CODE BELOW OMITTED INTENTIONALLY###</code></pre>
-<p>```</p></li>
+<li><p>Examine the E911, Parcel, and Centerline data sources in the <a href="#configuration-file">configuration file</a> and ensure they are updated with the location of the latest input layers</p></li>
+<li><p>Run the script geocoder_generate.py script and, when prompted, enter the location you want the script to create the <a href="#run-directory-structure">run directory</a></p></li>
 <li><p>Once the script has completed it’s run, copy the entire run directory created by the script (which includes log files and automated documentation) to the shared drive.</p></li>
 </ol>
 </section>
 <section id="run-directory-structure" class="level2">
 <h2 class="anchored" data-anchor-id="run-directory-structure">Run Directory Structure</h2>
-<pre class="mermaid"><code>flowchart TD
-    working["Working Directory (working_dir)"/] --&gt; run["Run Directory ([YYYYMMDDHHSS]_Geolocator)"/]
-    run --&gt; input[input/]
-    run --&gt; output[output/]
-    run --&gt; intermediate[(intermediate_data.gdb)]
+<pre class="mermaid"><code>---
+config:
+    layout: elk
+---
+flowchart LR
+    working["User-Selected Directory"/] --&gt; run["Run Directory ([YYYYMMDDHHSS]_Geolocator)"/]
+    run --&gt; input[source_data/]
+    run --&gt; output[output_geolocators/]
+    run --&gt; validation[geolocator_validation/]
     run --&gt; runlog[runlog.txt]
 
     input --&gt; centerlines[Centerlines/]
     input --&gt; e911[E911/]
+    input --&gt; parcels[Parcel_CAMA/]
+
+    parcels --&gt; parcel_exp_ws[(Parcel_CAMA_export.gdb/)]
+    parcels --&gt; parcel_ws[(Parcel_CAMA_preprocessing.gdb/)]
+
+    parcel_exp_ws --&gt; parcels_exp[parcels_exp]
+
+    parcel_ws --&gt; parcels_split[parcels_split]
+    parcel_ws --&gt; parcels_geocheck[parcels_geocheck]
 
     e911 --&gt; e911gdb[(CT911_CTData.gdb)]
+    e911 --&gt; e911ws[(E911_preprocessing.gdb)]
     e911 --&gt; e911readme[readme.txt]
 
-    centerlines --&gt; clgdb[("user-defined centerline_src .gdb")]
+    e911gdb --&gt; e911exp[CT911_Address_Points]
+    e911ws --&gt; e911wFIPS[CT911_Address_Points_w_FIPS]
+
+    centerlines --&gt; clgdb[(Centerline_Shapefile_911_output_9_3.gdb)]
     centerlines --&gt; clreadme[readme.txt]
+
+    clgdb --&gt; clexp[CT911_roads]
 
     output --&gt; clloc[CLLoc.loc]
     output --&gt; parcelloc[ParcelLoc.loc]
     output --&gt; e911loc[E911PointLoc.loc]
     output --&gt; comploc[CTCompLoc.loc]
 
-    intermediate --&gt; parcels_exp[parcels_exp]
-    intermediate --&gt; parcels_split[parcels_split]
-    intermediate --&gt; parcels_geocheck[parcels_geocheck]
+    validation --&gt; testcsv[ChildCareAndYoutCampLicensingProgramData.csv]
+    validation --&gt; valreadme[readme.txt]
+    validation --&gt; valws[(validation_workspace.gdb)]
+
+    valws --&gt; valCLLoc[ValidationData_geocoded_CLLoc]
+    valws --&gt; valE911Loc[ValidationData_geocoded_E911PointLoc]
+    valws --&gt; valParcelLoc[ValidationData_geocoded_ParcelLoc]
+    valws --&gt; valCompLoc[ValidationData_geocoded_CTCompLoc]
+
+
+    
 </code></pre>
 </section>
-</section>
+</b></b></section><b><b>
 
-</main>
+</b></b></main><b><b>
 <!-- /main column -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
@@ -537,7 +777,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -546,8 +787,69 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -561,6 +863,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -723,44 +1026,54 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -859,9 +1172,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     }
   });
   </script>
-</div> <!-- /content -->
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</b></b></div><b><b> <!-- /content -->
 
 
 
 
-</body></html>
+</b></b></body></html>
