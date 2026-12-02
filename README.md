@@ -45,17 +45,18 @@ The Connecticut CAMA and Parcel Layer undergoes several preprocessing steps to e
 
 
 1. Export the parcel dataset and apply the following query to filter out parcels without the necessary addressing attributes:
+
     ```SQL
     Location IS NOT NULL OR Location1 IS NOT NULL
     ```
 2. Clean and process the parcel location fields (which contain the parcel street address) to determine the authoritative location.
 
     
-    <div style="background-color: #242526;border-left:5px solid #75a0f0;border-radius:5px;padding:10px">
+    <div style="background-color: #eceff1;border-left:5px solid #75a0f0;border-radius:5px;padding:10px">
 
-    <div style="font-size:14px;color: #75a0f0;display:flex;align-items:center">
+    <div style="font-size:20px;color: #75a0f0;display:flex;align-items:center">
     
-    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxZW0iIGhlaWdodD0iMWVtIiB2aWV3Qm94PSIwIDAgMzIgMzIiPgoJPHBhdGggZD0iTTAgMGgzMnYzMkgweiIgZmlsbD0ibm9uZSIgLz4KCTxwYXRoIGZpbGw9IiM3NWEwZjAiIGQ9Ik0xNyAyMnYtOGgtNHYyaDJ2NmgtM3YyaDh2LTJ6TTE2IDhhMS41IDEuNSAwIDEgMCAxLjUgMS41QTEuNSAxLjUgMCAwIDAgMTYgOCIgLz4KCTxwYXRoIGZpbGw9IiM3NWEwZjAiIGQ9Ik0xNiAzMGExNCAxNCAwIDEgMSAxNC0xNGExNCAxNCAwIDAgMS0xNCAxNG0wLTI2YTEyIDEyIDAgMSAwIDEyIDEyQTEyIDEyIDAgMCAwIDE2IDQiIC8+Cjwvc3ZnPgo="> <b> &nbsp;Note
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxZW0iIGhlaWdodD0iMWVtIiB2aWV3Qm94PSIwIDAgMzIgMzIiPgoJPHBhdGggZD0iTTAgMGgzMnYzMkgweiIgZmlsbD0ibm9uZSIgLz4KCTxwYXRoIGZpbGw9IiM3NWEwZjAiIGQ9Ik0xNyAyMnYtOGgtNHYyaDJ2NmgtM3YyaDh2LTJ6TTE2IDhhMS41IDEuNSAwIDEgMCAxLjUgMS41QTEuNSAxLjUgMCAwIDAgMTYgOCIgLz4KCTxwYXRoIGZpbGw9IiM3NWEwZjAiIGQ9Ik0xNiAzMGExNCAxNCAwIDEgMSAxNC0xNGExNCAxNCAwIDAgMS0xNCAxNG0wLTI2YTEyIDEyIDAgMSAwIDEyIDEyQTEyIDEyIDAgMCAwIDE2IDQiIC8+Cjwvc3ZnPgo=" height="25"> <b> &nbsp;Note
     </b>
     <br>
     
@@ -85,14 +86,15 @@ The Connecticut CAMA and Parcel Layer undergoes several preprocessing steps to e
             | <em>Null</em> | 456 Second Street | 456 Second Street |
             | 123 Main Street | 456 Second Street | <b>Go to next rule<b> |
 
-        1. Check if either location field has ranged address numbers (e.g., 100-103). Use the field with a larger address number range as the authoritative location. If both location fields have different ranges of the same size, [parse the ranged addresses](#address-parsing)  from each location field and pairwise compare (denoted below with "::") each set using the subsequent fallback rules for each pair.
+        1. Check if either location field has ranged address numbers (e.g., 100-103). Use the field with a larger address number range as the authoritative location. If both location fields have different ranges of the same size, [parse the ranged addresses](#address-parsing)  from each location field and pairwise compare (denoted below with "::" ) each set using the subsequent fallback rules for each pair.
+
             | Location | Location1 | Authoritative Location | 
             |--------|-------| -------- |
             | 1-3 Main Street | 1 Main Street | 1-3 Main Street |
             | 3 Main Street | 1-3 Main Street |  1-3 Main Street |
             | 1-5 Main Street | 1-3 Main Street | 1-5 Main Street |
             | 1-3 Main Street | 2-4 Main Street | <b>Pairwise compare the following address sets using the subsequent rules:</b><br>1 Main Street : : 2 Main Street<br>3 Main Street : : 4 Main Street |
-            | 123 Main Street | 456 Second Street | <b>Go to next rule<b> |
+            | 123 Main Street | 456 Second Street | <b>Go to next rule</b> |
 
         1. If only one location field starts with an number, use that field as the authoritative location.
 
@@ -104,6 +106,7 @@ The Connecticut CAMA and Parcel Layer undergoes several preprocessing steps to e
             | 123 Main Street | 456 Second Street | <b>Go to next rule</b>|
 
         1. Use the location field with more characters as the authoritative field.
+
             | Location | Location1 | Authoritative Location | 
             |--------|-------| -------- |
             | 123 Main Street | 12 Main Street | 123 Main Street |
@@ -160,6 +163,7 @@ Once the E911 data is downloaded, the FIPS block codes are added to each address
 
 1. Create a field mappings object that includes all of the fields from the E911 dataset and <b>only</b> the FIPS Code field (GEOID) from the census block dataset
 1. Run the [Spatial Join Tool](https://doc.esri.com/en/arcgis-pro/latest/tool-reference/analysis/spatial-join.html?tabs=dialog) to add the block level FIPS codes to the E911 dataset.
+
     | Parameter | Value | 
     |--------|-------| 
     | Target Features | E911 Address Points |
@@ -184,6 +188,7 @@ Once the E911 data is downloaded, the FIPS block codes are added to each address
     - Centerlines Locator (CLLoc.loc)
 
 1. Create the composite locator from the 3 locators created in Step 5 using the [Create Composite Address Locator](https://doc.esri.com/en/arcgis-pro/latest/tool-reference/geocoding/create-composite-address-locator.html?tabs=dialog) tool (CompLoc.loc) with the following fallback order
+
     | Fallback Order | Locator | Locator Name | Locator Type
     | --- | --- | --- | --- | 
     | 1 | E911 Point Address Locator | E911PointLoc.loc | Point Address |
