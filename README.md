@@ -51,7 +51,21 @@ The Connecticut CAMA and Parcel Layer undergoes several preprocessing steps to e
 2. Clean and process the parcel location fields (which contain the parcel street address) to determine the authoritative location.
 
     
-    <div style="background-color: #242526;border-left:5px solid #75a0f0;border-radius:5px;padding:10px"><div style="font-size:14px;color: #75a0f0;display:flex;align-items:center"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxZW0iIGhlaWdodD0iMWVtIiB2aWV3Qm94PSIwIDAgMzIgMzIiPgoJPHBhdGggZD0iTTAgMGgzMnYzMkgweiIgZmlsbD0ibm9uZSIgLz4KCTxwYXRoIGZpbGw9IiM3NWEwZjAiIGQ9Ik0xNyAyMnYtOGgtNHYyaDJ2NmgtM3YyaDh2LTJ6TTE2IDhhMS41IDEuNSAwIDEgMCAxLjUgMS41QTEuNSAxLjUgMCAwIDAgMTYgOCIgLz4KCTxwYXRoIGZpbGw9IiM3NWEwZjAiIGQ9Ik0xNiAzMGExNCAxNCAwIDEgMSAxNC0xNGExNCAxNCAwIDAgMS0xNCAxNG0wLTI2YTEyIDEyIDAgMSAwIDEyIDEyQTEyIDEyIDAgMCAwIDE2IDQiIC8+Cjwvc3ZnPgo="><b> &nbsp;Note</b><br></div>The parcel dataset contains two fields that potentially contain the parcel address: Location and Location1. In most cases, these fields either contain the same value or one is populated while the other is Null. However, there are some instances where both fields are populated with different values and the script must determine which value to use. </div><br>
+    <div style="background-color: #242526;border-left:5px solid #75a0f0;border-radius:5px;padding:10px">
+
+    <div style="font-size:14px;color: #75a0f0;display:flex;align-items:center">
+    
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxZW0iIGhlaWdodD0iMWVtIiB2aWV3Qm94PSIwIDAgMzIgMzIiPgoJPHBhdGggZD0iTTAgMGgzMnYzMkgweiIgZmlsbD0ibm9uZSIgLz4KCTxwYXRoIGZpbGw9IiM3NWEwZjAiIGQ9Ik0xNyAyMnYtOGgtNHYyaDJ2NmgtM3YyaDh2LTJ6TTE2IDhhMS41IDEuNSAwIDEgMCAxLjUgMS41QTEuNSAxLjUgMCAwIDAgMTYgOCIgLz4KCTxwYXRoIGZpbGw9IiM3NWEwZjAiIGQ9Ik0xNiAzMGExNCAxNCAwIDEgMSAxNC0xNGExNCAxNCAwIDAgMS0xNCAxNG0wLTI2YTEyIDEyIDAgMSAwIDEyIDEyQTEyIDEyIDAgMCAwIDE2IDQiIC8+Cjwvc3ZnPgo="> <b> &nbsp;Note
+    </b>
+    <br>
+    
+    </div>
+    
+    The parcel dataset contains two fields that potentially contain the parcel address: Location and Location1. In most cases, these fields either contain the same value or one is populated while the other is Null. However, there are some instances where both fields are populated with different values and the script must determine which value to use. 
+
+    </div>
+    
+    <br>
 
     * Clean both location fields (Location and Location1) by removing any leading, trailing, or intermediate whitespaces.
 
