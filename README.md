@@ -93,7 +93,7 @@ The Connecticut CAMA and Parcel Layer undergoes several preprocessing steps to e
             | 1-3 Main Street | 1 Main Street | 1-3 Main Street |
             | 3 Main Street | 1-3 Main Street |  1-3 Main Street |
             | 1-5 Main Street | 1-3 Main Street | 1-5 Main Street |
-            | 1-3 Main Street | 2-4 Main Street | <b>Pairwise compare the following address sets using the subsequent rules:</b><br>1 Main Street : : 2 Main Street<br>3 Main Street : : 4 Main Street |
+            | 1-3 Main Street | 2-4 Main Street | <b>Pairwise compare the following address sets using the subsequent rules:</b><br>1 Main Street :: 2 Main Street<br>3 Main Street :: 4 Main Street |
             | 123 Main Street | 456 Second Street | <b>Go to next rule</b> |
 
         1. If only one location field starts with an number, use that field as the authoritative location.
