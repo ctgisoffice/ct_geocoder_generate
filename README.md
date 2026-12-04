@@ -328,7 +328,7 @@ Once all locators are created, a test dataset (see [Participating Datasets](#par
 ## Run Directory Structure
 
 
-```mermaid
+<pre class="mermaid">
 ---
 config:
     layout: elk
@@ -377,14 +377,14 @@ flowchart LR
     valws --> valE911Loc[ValidationData_geocoded_E911PointLoc]
     valws --> valParcelLoc[ValidationData_geocoded_ParcelLoc]
     valws --> valCompLoc[ValidationData_geocoded_CTCompLoc]
-
-
-    
-
-```
+</pre>
 
 
 
+<script type="module">
+  import mermaid from 'https://jsdelivr.net';
+  mermaid.initialize({ startOnLoad: true });
+</script>
 
 
 
