@@ -56,10 +56,14 @@ The Connecticut CAMA and Parcel Layer undergoes several preprocessing steps to e
 
     <div style="font-size:20px;color: #75a0f0;display:flex;align-items:center">
     
-    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxZW0iIGhlaWdodD0iMWVtIiB2aWV3Qm94PSIwIDAgMzIgMzIiPgoJPHBhdGggZD0iTTAgMGgzMnYzMkgweiIgZmlsbD0ibm9uZSIgLz4KCTxwYXRoIGZpbGw9IiM3NWEwZjAiIGQ9Ik0xNyAyMnYtOGgtNHYyaDJ2NmgtM3YyaDh2LTJ6TTE2IDhhMS41IDEuNSAwIDEgMCAxLjUgMS41QTEuNSAxLjUgMCAwIDAgMTYgOCIgLz4KCTxwYXRoIGZpbGw9IiM3NWEwZjAiIGQ9Ik0xNiAzMGExNCAxNCAwIDEgMSAxNC0xNGExNCAxNCAwIDAgMS0xNCAxNG0wLTI2YTEyIDEyIDAgMSAwIDEyIDEyQTEyIDEyIDAgMCAwIDE2IDQiIC8+Cjwvc3ZnPgo=" height="25"> <b> &nbsp;Note
-    </b>
-    <br>
+    <div style="flex:0 1 auto;height:25;line-height:1">
+
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxZW0iIGhlaWdodD0iMWVtIiB2aWV3Qm94PSIwIDAgMzIgMzIiPgoJPHBhdGggZD0iTTAgMGgzMnYzMkgweiIgZmlsbD0ibm9uZSIgLz4KCTxwYXRoIGZpbGw9IiM3NWEwZjAiIGQ9Ik0xNyAyMnYtOGgtNHYyaDJ2NmgtM3YyaDh2LTJ6TTE2IDhhMS41IDEuNSAwIDEgMCAxLjUgMS41QTEuNSAxLjUgMCAwIDAgMTYgOCIgLz4KCTxwYXRoIGZpbGw9IiM3NWEwZjAiIGQ9Ik0xNiAzMGExNCAxNCAwIDEgMSAxNC0xNGExNCAxNCAwIDAgMS0xNCAxNG0wLTI2YTEyIDEyIDAgMSAwIDEyIDEyQTEyIDEyIDAgMCAwIDE2IDQiIC8+Cjwvc3ZnPgo=" height="25px">
     
+    </div> 
+    <div style="flex:0 1 auto;line-height:1">
+    <b>&nbsp;Note</b>
+    </div>
     </div>
     
     The parcel dataset contains two fields that potentially contain the parcel address: Location and Location1. In most cases, these fields either contain the same value or one is populated while the other is Null. However, there are some instances where both fields are populated with different values and the script must determine which value to use. 
@@ -328,7 +332,7 @@ Once all locators are created, a test dataset (see [Participating Datasets](#par
 ## Run Directory Structure
 
 
-<pre class="mermaid">
+```mermaid
 ---
 config:
     layout: elk
@@ -377,14 +381,7 @@ flowchart LR
     valws --> valE911Loc[ValidationData_geocoded_E911PointLoc]
     valws --> valParcelLoc[ValidationData_geocoded_ParcelLoc]
     valws --> valCompLoc[ValidationData_geocoded_CTCompLoc]
-</pre>
-
-
-
-<script type="module">
-  import mermaid from 'https://jsdelivr.net';
-  mermaid.initialize({ startOnLoad: true });
-</script>
+```
 
 
 
